@@ -1,0 +1,126 @@
+[
+  {
+    "id": "M1",
+    "name": "Exact numbers",
+    "ask": "Is any amount a float?",
+    "patterns": [
+      "(amount|price|total|balance|cost|fee|subtotal|charge)\\w*\\W{0,12}.*\\b(float|double|real|parseFloat|Number)\\b",
+      "\\b(float|parseFloat|Number)\\s*\\(.*(\\b(amount|price|total|balance|cost|fee|subtotal|charge)|\\* ?100|text|value)",
+      "toFixed\\(",
+      "(amount|price|total|balance|cost|fee|subtotal|charge)\\w*\\s+(REAL|FLOAT|DOUBLE|MONEY)\\b"
+    ]
+  },
+  {
+    "id": "M2",
+    "name": "One unit, converted once",
+    "ask": "Does each of these convert a copy, exactly once?",
+    "patterns": [
+      "[*/]=?\\s*100(\\.0)?\\b(?!\\d)",
+      "(to|from)_?(cents|kobo|minor|major|subunit)",
+      "(Decimal|new Big)\\([\\\"']?100[\\\"']?\\)"
+    ]
+  },
+  {
+    "id": "M3",
+    "name": "Each currency's decimals",
+    "ask": "What happens with a currency that has no decimals, or three?",
+    "patterns": [
+      "(zero|three)[_-]?decimal",
+      "minor_?units?",
+      "currency.{0,40}[\\\"'][A-Z]{3}[\\\"']",
+      "[*/]\\s*100\\b(?!\\d)"
+    ]
+  },
+  {
+    "id": "M4",
+    "name": "Parts add up",
+    "ask": "Do the rounded parts always equal the total?",
+    "patterns": [
+      "\\b(round|Math\\.(round|floor|ceil)|quantize|ROUND)\\s*\\((?!.*(duration|elapsed|percent|_ms))",
+      "\\b(vat|tax|discount|coupon|proration|commission)(_amount|_total|_rate)?\\s*=[^=]",
+      "def split|splitAmount|apply_(vat|tax|discount)"
+    ]
+  },
+  {
+    "id": "M5",
+    "name": "The server sets the price",
+    "ask": "Can the browser choose the amount or the price ID?",
+    "patterns": [
+      "(req(uest)?\\.|body|form|params|payload|data|input)\\W{0,3}.{0,20}\\b((amount|price|total|balance|cost|fee|subtotal|charge)|price_?id|currency|discount)",
+      "unit_amount|price_data|priceId|price_id",
+      "(amount|price|total|balance|cost|fee|subtotal|charge)\\s*=\\s*(form|body|request|params|data)\\b"
+    ]
+  },
+  {
+    "id": "M6",
+    "name": "Ask before you believe",
+    "ask": "Is the amount and currency compared before anything is given?",
+    "patterns": [
+      "verif(y|ied)_?(transaction|payment|charge)|\\.verify\\(",
+      "(status|payment_status)\\W{1,6}[\\\"'](success|successful|succeeded|paid|complete)",
+      "success_url|redirect_url|callback_url|return_url",
+      "payment\\.succeeded|charge\\.(success|completed)|checkout\\.session\\.completed"
+    ]
+  },
+  {
+    "id": "M7",
+    "name": "Genuine messages only",
+    "ask": "Is the signature checked on the raw body, and refused if the secret is missing?",
+    "patterns": [
+      "webhook",
+      "construct_?event|verif-hash|x-paystack-signature|stripe-signature",
+      "(compare_digest|timingSafeEqual)",
+      "(sk|pk)_(test|live)|test_?mode|livemode"
+    ]
+  },
+  {
+    "id": "M8",
+    "name": "Once means once",
+    "ask": "What if this runs twice at the same moment?",
+    "patterns": [
+      "(credits?|balance|wallet|quantity)\\s*(\\+=|-=|=\\s*\\w*\\.?(credits?|balance|wallet)\\s*[+-])",
+      "(increment|add_credits|grant|fulfil+)\\w*\\(",
+      "for_update|FOR UPDATE|ON CONFLICT|INSERT OR IGNORE|unique\\s*=\\s*True|@unique|UNIQUE"
+    ]
+  },
+  {
+    "id": "M9",
+    "name": "Safe to try again",
+    "ask": "Is our own reference saved first and reused on a retry?",
+    "patterns": [
+      "(refunds?|charges?|transfers?|payouts?|paymentIntents?)\\.(create|refund)\\s*\\(",
+      "\\.refund\\s*\\(|(create|initiate|send)_?(refund|charge|transfer|payout)",
+      "idempoten",
+      "max_retries|retry\\(|autoretry|retries\\s*[:=]"
+    ]
+  },
+  {
+    "id": "M10",
+    "name": "Nothing gets lost",
+    "ask": "Which scheduled job asks about payments that are still pending?",
+    "patterns": [
+      "(status|state)\\W{1,8}[\\\"']?pending|PaymentStatus\\.PENDING",
+      "(crontab|cron|schedule|every_(few_)?\\w+|setInterval|@periodic_task|beat_schedule)",
+      "reconcil"
+    ]
+  },
+  {
+    "id": "M11",
+    "name": "Money back undoes what it bought",
+    "ask": "What does the customer keep after a refund or dispute?",
+    "patterns": [
+      "refund",
+      "dispute|chargeback"
+    ]
+  },
+  {
+    "id": "M12",
+    "name": "Totals and a trail",
+    "ask": "Which payments does this count, and in which currency?",
+    "patterns": [
+      "\\bSUM\\s*\\(|func\\.sum|\\.aggregate\\(|\\.reduce\\(.*(amount|total)",
+      "\\b(revenue|mrr|arr|gmv|total_paid)\\b",
+      "(ledger|credit_transaction|balance_change|credit_changes)"
+    ]
+  }
+]

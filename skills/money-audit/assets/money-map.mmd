@@ -1,0 +1,14 @@
+flowchart LR
+    B[Browser] -- "plan name only" --> C[Checkout on our server]
+    C -- "our reference, amount, currency" --> P[Payment company]
+    P -- "webhook: they tell us" --> Q{Already handled?}
+    B -- "return page: we ask" --> Q
+    J[Every few minutes, we ask] --> Q
+    Q -- yes --> S[Stop]
+    Q -- no --> V[Match amount, currency, reference]
+    V -- "no match" --> H[Hold for a person]
+    V -- match --> G[Give it once, and write down why]
+    R[Refund or dispute] --> U[Take back what it bought]
+    G --> T[(Payments and credits)]
+    U --> T
+    T --> E[Screens, invoices, exports, reports]

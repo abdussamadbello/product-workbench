@@ -1,0 +1,31 @@
+name: Test
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: The fixed app passes every test
+        run: cd examples/tests && APP=fixed-saas python3 -m unittest test_money test_subscriptions
+      - name: The broken app fails every test
+        run: |
+          cd examples/tests
+          APP=broken-saas python3 -m unittest test_money test_subscriptions 2>&1 | tee result.txt || true
+          grep -q "failures=25" result.txt
+      - name: Shared files are the same everywhere
+        run: |
+          cmp skills/money-audit/scripts/scan.py skills/subscription-audit/scripts/scan.py
+          cmp skills/money-audit/assets/rules.md rules/money.md
+          cmp skills/subscription-audit/assets/rules.md rules/subscriptions.md
+          cmp skills/money-audit/assets/money-map.mmd diagrams/money-map.mmd
+          cmp skills/subscription-audit/assets/stages.mmd diagrams/subscription-stages.mmd
+      - name: The scanner has a lead for every rule in the broken app
+        run: |
+          for skill in money-audit subscription-audit; do
+            if python3 skills/$skill/scripts/scan.py examples/broken-saas | grep "Nothing matched"; then exit 1; fi
+          done

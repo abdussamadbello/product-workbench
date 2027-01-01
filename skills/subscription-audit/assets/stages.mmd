@@ -1,0 +1,19 @@
+stateDiagram-v2
+    [*] --> Incomplete: starts checkout
+    [*] --> Trial: first time only
+    Incomplete --> Active: payment confirmed
+    Trial --> Active: payment confirmed
+    Trial --> Ended: trial date passes
+    Active --> Active: renewal payment confirmed
+    Active --> PaymentFailed: card fails
+    PaymentFailed --> Active: payment confirmed
+    PaymentFailed --> Ended: grace runs out
+    Active --> Cancelled: customer cancels
+    Cancelled --> Active: changes their mind
+    Cancelled --> Ended: paid date passes
+    Ended --> Incomplete: comes back
+    note right of Ended
+        One function for every road:
+        plan, limits, dates, seats,
+        credits, emails, provider ID
+    end note

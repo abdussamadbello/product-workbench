@@ -1,0 +1,121 @@
+[
+  {
+    "id": "S1",
+    "name": "Every stage has an answer",
+    "ask": "Is access a list of stages that are allowed, or everything except a few?",
+    "patterns": [
+      "(subscription_?status|sub\\w*\\.?\\[?[\\\"']?status).{0,12}(!=|!==|<>|not in|===?|in\\b)",
+      "class \\w*Subscription\\w*Status|enum \\w*Subscription\\w*|CHECK \\(status",
+      "past_?due|incomplete|trialing|unpaid"
+    ]
+  },
+  {
+    "id": "S2",
+    "name": "Access follows paid time",
+    "ask": "Is this check on the server, and does it look at a date?",
+    "patterns": [
+      "(can_use|has_access|is_active|is_?subscribed|is_?pro\\b|is_?premium|hasActive\\w*|require_?(plan|tier|subscription)|check_?(plan|subscription|limit))",
+      "paywall|entitlement",
+      "localStorage.*(plan|tier|subscription)"
+    ]
+  },
+  {
+    "id": "S3",
+    "name": "Nothing before payment",
+    "ask": "Does a plan switch on before the payment is confirmed?",
+    "patterns": [
+      "(status|subscription_status)[\\\"']?\\s*[:=]\\s*[\\\"']?\\w*\\.?(active|ACTIVE)\\b",
+      "[\\\"']active[\\\"']\\s*[,)]",
+      "(subscription|checkout)\\.(created|create)\\b|start_checkout|createCheckout|checkout\\.sessions"
+    ]
+  },
+  {
+    "id": "S4",
+    "name": "Trials end, once",
+    "ask": "Does the trial's own date end it, and can one person start two?",
+    "patterns": [
+      "\\btrial"
+    ]
+  },
+  {
+    "id": "S5",
+    "name": "No payment, no new month",
+    "ask": "Does a payment move this date, or does a clock?",
+    "patterns": [
+      "(period_end|paid_until|expires_at|expiry|next_billing|renews_at|valid_until|ends_at)\\w*[\\\"']?\\]?\\s*(=[^=]|:)",
+      "SET\\b.*(period_end|paid_until|expires_at|valid_until|ends_at)",
+      "\\b(reset|renew|roll_?over|extend)_?(monthly|usage|period|subscription|month|cycle|plan)\\w*\\("
+    ]
+  },
+  {
+    "id": "S6",
+    "name": "A failed card isn't goodbye",
+    "ask": "What happens on day 1, at the end of grace, and the day after?",
+    "patterns": [
+      "payment_?failed|payment\\.failed|invoice\\.payment_failed|charge\\.failed",
+      "grace|dunning|past_?due|retry_failed"
+    ]
+  },
+  {
+    "id": "S7",
+    "name": "Cancelling works",
+    "ask": "Does this stop the charges at the provider, and keep paid time?",
+    "patterns": [
+      "cancel\\w*\\(|cancel_at_period_end|cancel_at\\b",
+      "delete_(account|user|tenant|workspace)|deleteAccount"
+    ]
+  },
+  {
+    "id": "S8",
+    "name": "One ending for every road",
+    "ask": "Do all of these clear the same things?",
+    "patterns": [
+      "(status|subscription_status)[\\\"']?\\s*[:=]\\s*[\\\"']?\\w*\\.?(ended|cancel+ed|expired|suspended|inactive)\\b",
+      "SET status\\s*=\\s*'(ended|cancel+ed|expired|inactive)'",
+      "(expire|end|terminate|deactivate|downgrade|suspend)_?\\w*(subscription|plan|trial|tenant|account)\\w*\\("
+    ]
+  },
+  {
+    "id": "S9",
+    "name": "A new plan brings its own limits",
+    "ask": "Do all the limits change with the plan?",
+    "patterns": [
+      "(change|switch|update)_?(plan|tier|subscription)\\w*\\(|upgrade|downgrade",
+      "prorat",
+      "SET plan\\s*=",
+      "(seats?|_limit|max_\\w+)[\\\"']?\\s*[:=]"
+    ]
+  },
+  {
+    "id": "S10",
+    "name": "Real calendar dates",
+    "ask": "Is a month 30 days here?",
+    "patterns": [
+      "days\\s*[=:]\\s*(30|31|365|366)\\b",
+      "\\b30\\s*\\*\\s*24|86400\\s*\\*\\s*30|2592000|addDays\\(.{0,20}30",
+      "relativedelta|addMonths|add_months|plusMonths|anchor"
+    ]
+  },
+  {
+    "id": "S11",
+    "name": "In step with the provider",
+    "ask": "Could an old message overwrite a newer one?",
+    "patterns": [
+      "subscription\\.(updated|deleted|disable|not_renew|cancelled)",
+      "(subscriptions?)\\.(retrieve|get|list)\\b|get_subscription\\(|fetchSubscription",
+      "reconcil|sync_?\\w*(subscription|stripe|billing)"
+    ]
+  },
+  {
+    "id": "S12",
+    "name": "One promise",
+    "ask": "Do these numbers match the plan settings?",
+    "pages": true,
+    "patterns": [
+      "\\d+[\\s-]?days?[\\s-]*(free|\\btrial)|free\\b.{0,24}\\b\\d+[\\s-]?days?|\\btrial.{0,20}\\b\\d+\\b",
+      "[$\u20ac\u00a3\u20a6]\\s?\\d[\\d,.]*\\s*(/|per|a)\\s*(mo|month|year|yr)",
+      "TRIAL_(DAYS|LENGTH|PERIOD)\\w*\\s*[:=]",
+      "\\b(PLANS|PRICING|TIERS)\\b\\s*[:=]"
+    ]
+  }
+]
